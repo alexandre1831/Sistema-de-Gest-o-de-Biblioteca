@@ -13,6 +13,7 @@ import java.sql.Connection;
 
 public class Main {
 
+
     public static void main(String[] args) {
 
         // 1. Testar a ligação à base de dados
@@ -39,6 +40,7 @@ public class Main {
 
             return;
         }
+        
 
         // 2. Criar os serviços ligados aos DAOs
         LivroService livroService = new LivroService();

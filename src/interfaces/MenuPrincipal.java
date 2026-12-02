@@ -5,6 +5,7 @@ import servicos.LivroService;
 import servicos.LeitorService;
 import servicos.EmprestimoService;
 
+import javax.swing.ImageIcon;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
@@ -37,6 +38,13 @@ public class MenuPrincipal extends JFrame {
         this.livroService = livroService;
         this.leitorService = leitorService;
         this.emprestimoService = emprestimoService;
+
+        // Definir ícone da aplicação
+        ImageIcon icon = new ImageIcon(
+                "src/images/icon.png"
+        );
+
+        setIconImage(icon.getImage());
 
         configurarJanela();
         criarMenuLateral();
