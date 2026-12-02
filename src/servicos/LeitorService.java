@@ -4,13 +4,22 @@ package servicos;
 import estruturas.MinhaLista;
 import modelos.Leitor;
 import modelos.Emprestimo;
+import persistencia.LeitorDAO;
+
+import java.util.List;
 
 public class LeitorService {
 
-    private MinhaLista<Leitor> leitores;
+    private final LeitorDAO leitorDAO;
     private MinhaLista<Emprestimo> emprestimos;
 
-    // Construtor
+    // Construtor principal: utiliza o MySQL
+    public LeitorService() {
+        this.leitorDAO = new LeitorDAO();
+        this.emprestimos = new MinhaLista<>();
+    }
+
+    // Construtor de compatibilidade com o código antigo
     public LeitorService(
             MinhaLista<Leitor> leitores,
             MinhaLista<Emprestimo> emprestimos) {
@@ -21,7 +30,7 @@ public class LeitorService {
             );
         }
 
-        this.leitores = leitores;
+        this.leitorDAO = new LeitorDAO();
         this.emprestimos = emprestimos;
     }
 
@@ -59,29 +68,18 @@ public class LeitorService {
                 endereco.trim()
         );
 
-        // Adicionar à lista
-        leitores.adicionarFim(novoLeitor);
-
-        return true;
+        // Guardar directamente na base de dados
+        return leitorDAO.inserir(novoLeitor);
     }
 
     // 2. Buscar leitor pelo código
     public Leitor buscarPorCodigo(String codigo) {
 
-        if (codigo == null) {
+        if (codigo == null || codigo.trim().isEmpty()) {
             return null;
         }
 
-        for (int i = 0; i < leitores.getTamanho(); i++) {
-
-            Leitor leitor = leitores.consultar(i);
-
-            if (leitor.getCodigo().equalsIgnoreCase(codigo.trim())) {
-                return leitor;
-            }
-        }
-
-        return null;
+        return leitorDAO.buscarPorCodigo(codigo.trim());
     }
 
     // 3. Buscar leitores pelo nome
@@ -95,9 +93,9 @@ public class LeitorService {
 
         String pesquisa = nome.trim().toLowerCase();
 
-        for (int i = 0; i < leitores.getTamanho(); i++) {
+        List<Leitor> leitoresBD = leitorDAO.listarTodos();
 
-            Leitor leitor = leitores.consultar(i);
+        for (Leitor leitor : leitoresBD) {
 
             if (leitor.getNome().toLowerCase().contains(pesquisa)) {
                 resultado.adicionarFim(leitor);
@@ -114,6 +112,12 @@ public class LeitorService {
             String novoTelefone,
             String novoEmail,
             String novoEndereco) {
+
+        if (codigo == null || codigo.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "O código do leitor é obrigatório."
+            );
+        }
 
         if (novoNome == null || novoNome.trim().isEmpty()
                 || novoTelefone == null || novoTelefone.trim().isEmpty()
@@ -136,7 +140,8 @@ public class LeitorService {
         leitor.setEmail(novoEmail.trim());
         leitor.setEndereco(novoEndereco.trim());
 
-        return true;
+        // Actualizar no MySQL
+        return leitorDAO.atualizar(leitor);
     }
 
     // 5. Remover leitor
@@ -148,16 +153,22 @@ public class LeitorService {
             return false;
         }
 
-        // Não permitir remover leitores com empréstimos ativos
+        // Não permitir remover leitores com empréstimos activos
         if (temEmprestimoAtivo(leitor)) {
             return false;
         }
 
-        return leitores.eliminarElemento(leitor);
+        // A chave estrangeira também impede apagar leitores
+        // que tenham empréstimos no histórico.
+        return leitorDAO.eliminar(codigo);
     }
 
-    // 6. Verificar se o leitor tem empréstimos ativos
+    // 6. Verificar se o leitor tem empréstimos activos
     private boolean temEmprestimoAtivo(Leitor leitor) {
+
+        if (emprestimos == null) {
+            return false;
+        }
 
         for (int i = 0; i < emprestimos.getTamanho(); i++) {
 
@@ -181,30 +192,42 @@ public class LeitorService {
 
     // 8. Listar todos os leitores
     public MinhaLista<Leitor> listarLeitores() {
-        return leitores;
+
+        MinhaLista<Leitor> resultado = new MinhaLista<>();
+
+        List<Leitor> leitoresBD = leitorDAO.listarTodos();
+
+        for (Leitor leitor : leitoresBD) {
+            resultado.adicionarFim(leitor);
+        }
+
+        return resultado;
     }
 
     // 9. Consultar quantidade de leitores
     public int getQuantidadeLeitores() {
-        return leitores.getTamanho();
+        return leitorDAO.contarLeitores();
     }
 
     // 10. Verificar se a lista está vazia
     public boolean estaVazio() {
-        return leitores.estaVazia();
+        return leitorDAO.listarTodos().isEmpty();
     }
 
     // 11. Mostrar todos os leitores
     public void mostrarLeitores() {
 
-        if (estaVazio()) {
+        List<Leitor> leitores = leitorDAO.listarTodos();
+
+        if (leitores.isEmpty()) {
             System.out.println("Não existem leitores registados.");
             return;
         }
 
-        for (int i = 0; i < leitores.getTamanho(); i++) {
+        System.out.println("===== LISTA DE LEITORES =====");
 
-            System.out.println(leitores.consultar(i));
+        for (Leitor leitor : leitores) {
+            System.out.println(leitor);
         }
     }
 }

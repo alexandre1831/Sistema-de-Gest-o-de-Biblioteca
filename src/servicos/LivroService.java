@@ -4,13 +4,22 @@ package servicos;
 import estruturas.MinhaLista;
 import modelos.Livro;
 import modelos.Emprestimo;
+import persistencia.LivroDAO;
+
+import java.util.List;
 
 public class LivroService {
 
-    private MinhaLista<Livro> livros;
+    private final LivroDAO livroDAO;
     private MinhaLista<Emprestimo> emprestimos;
 
-    // Construtor
+    // Construtor principal: utiliza o MySQL
+    public LivroService() {
+        this.livroDAO = new LivroDAO();
+        this.emprestimos = new MinhaLista<>();
+    }
+
+    // Construtor de compatibilidade com o código antigo
     public LivroService(
             MinhaLista<Livro> livros,
             MinhaLista<Emprestimo> emprestimos) {
@@ -21,7 +30,7 @@ public class LivroService {
             );
         }
 
-        this.livros = livros;
+        this.livroDAO = new LivroDAO();
         this.emprestimos = emprestimos;
     }
 
@@ -61,9 +70,7 @@ public class LivroService {
                 anoPublicacao
         );
 
-        livros.adicionarFim(livro);
-
-        return true;
+        return livroDAO.inserir(livro);
     }
 
     // 2. Buscar livro pelo código
@@ -73,16 +80,7 @@ public class LivroService {
             return null;
         }
 
-        for (int i = 0; i < livros.getTamanho(); i++) {
-
-            Livro livro = livros.consultar(i);
-
-            if (livro.getCodigo().equalsIgnoreCase(codigo.trim())) {
-                return livro;
-            }
-        }
-
-        return null;
+        return livroDAO.buscarPorCodigo(codigo.trim());
     }
 
     // 3. Buscar livros pelo título
@@ -96,9 +94,7 @@ public class LivroService {
 
         String pesquisa = titulo.trim().toLowerCase();
 
-        for (int i = 0; i < livros.getTamanho(); i++) {
-
-            Livro livro = livros.consultar(i);
+        for (Livro livro : livroDAO.listarTodos()) {
 
             if (livro.getTitulo().toLowerCase().contains(pesquisa)) {
                 resultado.adicionarFim(livro);
@@ -115,6 +111,12 @@ public class LivroService {
             String novoAutor,
             String novaEditora,
             int novoAnoPublicacao) {
+
+        if (codigo == null || codigo.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "O código do livro é obrigatório."
+            );
+        }
 
         if (novoTitulo == null || novoTitulo.trim().isEmpty()
                 || novoAutor == null || novoAutor.trim().isEmpty()
@@ -142,7 +144,7 @@ public class LivroService {
         livro.setEditora(novaEditora.trim());
         livro.setAnoPublicacao(novoAnoPublicacao);
 
-        return true;
+        return livroDAO.atualizar(livro);
     }
 
     // 5. Remover um livro
@@ -159,11 +161,17 @@ public class LivroService {
             return false;
         }
 
-        return livros.eliminarElemento(livro);
+        // O MySQL também impede a remoção quando existem
+        // empréstimos associados ao livro, preservando o histórico.
+        return livroDAO.eliminar(codigo);
     }
 
     // 6. Verificar se um livro possui empréstimo activo
     private boolean temEmprestimoAtivo(Livro livro) {
+
+        if (emprestimos == null) {
+            return false;
+        }
 
         for (int i = 0; i < emprestimos.getTamanho(); i++) {
 
@@ -187,7 +195,16 @@ public class LivroService {
 
     // 8. Devolver todos os livros
     public MinhaLista<Livro> listarLivros() {
-        return livros;
+
+        MinhaLista<Livro> resultado = new MinhaLista<>();
+
+        List<Livro> livrosBD = livroDAO.listarTodos();
+
+        for (Livro livro : livrosBD) {
+            resultado.adicionarFim(livro);
+        }
+
+        return resultado;
     }
 
     // 9. Listar apenas os livros disponíveis
@@ -195,9 +212,7 @@ public class LivroService {
 
         MinhaLista<Livro> disponiveis = new MinhaLista<>();
 
-        for (int i = 0; i < livros.getTamanho(); i++) {
-
-            Livro livro = livros.consultar(i);
+        for (Livro livro : livroDAO.listarTodos()) {
 
             if (livro.isDisponivel()) {
                 disponiveis.adicionarFim(livro);
@@ -209,7 +224,7 @@ public class LivroService {
 
     // 10. Obter a quantidade total de livros
     public int getQuantidadeLivros() {
-        return livros.getTamanho();
+        return livroDAO.listarTodos().size();
     }
 
     // 11. Contar livros disponíveis
@@ -217,9 +232,9 @@ public class LivroService {
 
         int quantidade = 0;
 
-        for (int i = 0; i < livros.getTamanho(); i++) {
+        for (Livro livro : livroDAO.listarTodos()) {
 
-            if (livros.consultar(i).isDisponivel()) {
+            if (livro.isDisponivel()) {
                 quantidade++;
             }
         }
@@ -229,21 +244,23 @@ public class LivroService {
 
     // 12. Verificar se a lista está vazia
     public boolean estaVazio() {
-        return livros.estaVazia();
+        return livroDAO.listarTodos().isEmpty();
     }
 
     // 13. Mostrar todos os livros
     public void mostrarLivros() {
 
-        if (livros.estaVazia()) {
+        List<Livro> livros = livroDAO.listarTodos();
+
+        if (livros.isEmpty()) {
             System.out.println("Não existem livros registados.");
             return;
         }
 
         System.out.println("===== LISTA DE LIVROS =====");
 
-        for (int i = 0; i < livros.getTamanho(); i++) {
-            System.out.println(livros.consultar(i));
+        for (Livro livro : livros) {
+            System.out.println(livro);
         }
     }
 }
