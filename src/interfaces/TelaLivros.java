@@ -3,7 +3,6 @@ package interfaces;
 
 import modelos.Livro;
 import servicos.LivroService;
-import estruturas.MinhaLista;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -25,7 +24,6 @@ public class TelaLivros extends JPanel {
     private DefaultTableModel modeloTabela;
 
     private JLabel lblTotal;
-    private JLabel lblDisponiveis;
 
     private final Color FUNDO = new Color(245, 247, 250);
     private final Color AZUL = new Color(40, 90, 160);
@@ -59,9 +57,8 @@ public class TelaLivros extends JPanel {
         JPanel painelPrincipal = new JPanel(new BorderLayout(15, 15));
         painelPrincipal.setOpaque(false);
 
-        painelPrincipal.add(criarEstatisticas(), BorderLayout.NORTH);
-        painelPrincipal.add(criarFormulario(), BorderLayout.CENTER);
-        painelPrincipal.add(criarTabela(), BorderLayout.SOUTH);
+        painelPrincipal.add(criarFormulario(), BorderLayout.NORTH);
+        painelPrincipal.add(criarAreaTabela(), BorderLayout.CENTER);
 
         add(painelPrincipal, BorderLayout.CENTER);
     }
@@ -80,95 +77,20 @@ public class TelaLivros extends JPanel {
         titulo.setFont(new Font("Segoe UI", Font.BOLD, 25));
         titulo.setForeground(TEXTO);
 
-        JLabel descricao = new JLabel(
-                "Cadastre, consulte, pesquise e controle os livros da biblioteca."
+        JLabel subtitulo = new JLabel(
+                "Registe, consulte e actualize os livros da biblioteca."
         );
 
-        descricao.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        descricao.setForeground(new Color(120, 130, 145));
+        subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        subtitulo.setForeground(new Color(120, 130, 145));
 
         textos.add(titulo);
         textos.add(Box.createVerticalStrut(5));
-        textos.add(descricao);
+        textos.add(subtitulo);
 
         painel.add(textos, BorderLayout.WEST);
 
         return painel;
-    }
-
-    // CARTÕES DE ESTATÍSTICAS
-    private JPanel criarEstatisticas() {
-
-        JPanel painel = new JPanel(new GridLayout(1, 2, 15, 0));
-        painel.setOpaque(false);
-        painel.setPreferredSize(new Dimension(0, 100));
-
-        lblTotal = criarCartao(
-                painel,
-                "TOTAL DE LIVROS",
-                "Livros registados na biblioteca",
-                "livros",
-                AZUL
-        );
-
-        lblDisponiveis = criarCartao(
-                painel,
-                "LIVROS DISPONÍVEIS",
-                "Livros que podem ser emprestados",
-                "disponiveis",
-                VERDE
-        );
-
-        return painel;
-    }
-
-    private JLabel criarCartao(
-            JPanel painel,
-            String titulo,
-            String descricao,
-            String tipo,
-            Color cor) {
-
-        JPanel cartao = new JPanel(new BorderLayout(12, 5));
-        cartao.setBackground(Color.WHITE);
-
-        cartao.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(
-                        new Color(225, 230, 236)
-                ),
-                BorderFactory.createEmptyBorder(12, 18, 12, 18)
-        ));
-
-        JPanel conteudo = new JPanel();
-        conteudo.setOpaque(false);
-        conteudo.setLayout(new BoxLayout(conteudo, BoxLayout.Y_AXIS));
-
-        JLabel lblTitulo = new JLabel(titulo);
-        lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 11));
-        lblTitulo.setForeground(new Color(110, 120, 135));
-
-        JLabel lblValor = new JLabel("0");
-        lblValor.setFont(new Font("Segoe UI", Font.BOLD, 25));
-        lblValor.setForeground(cor);
-
-        JLabel lblDescricao = new JLabel(descricao);
-        lblDescricao.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        lblDescricao.setForeground(new Color(145, 153, 165));
-
-        conteudo.add(lblTitulo);
-        conteudo.add(Box.createVerticalStrut(3));
-        conteudo.add(lblValor);
-        conteudo.add(lblDescricao);
-
-        JLabel icone = new JLabel(new IconeLivro(tipo, cor));
-        icone.setPreferredSize(new Dimension(42, 42));
-
-        cartao.add(conteudo, BorderLayout.CENTER);
-        cartao.add(icone, BorderLayout.EAST);
-
-        painel.add(cartao);
-
-        return lblValor;
     }
 
     // FORMULÁRIO
@@ -181,28 +103,34 @@ public class TelaLivros extends JPanel {
                 BorderFactory.createLineBorder(
                         new Color(225, 230, 236)
                 ),
-                BorderFactory.createEmptyBorder(16, 18, 16, 18)
+                BorderFactory.createEmptyBorder(17, 20, 17, 20)
         ));
 
-        JPanel cabecalho = new JPanel();
+        JPanel cabecalho = new JPanel(new BorderLayout());
         cabecalho.setOpaque(false);
-        cabecalho.setLayout(new BoxLayout(cabecalho, BoxLayout.Y_AXIS));
 
         JLabel titulo = new JLabel("Dados do Livro");
         titulo.setFont(new Font("Segoe UI", Font.BOLD, 16));
         titulo.setForeground(TEXTO);
 
         JLabel descricao = new JLabel(
-                "Preencha os campos para registar um novo livro."
+                "Preencha os campos para gerir o cadastro dos livros."
         );
+
         descricao.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         descricao.setForeground(new Color(135, 145, 155));
 
-        cabecalho.add(titulo);
-        cabecalho.add(Box.createVerticalStrut(4));
-        cabecalho.add(descricao);
+        JPanel textos = new JPanel();
+        textos.setOpaque(false);
+        textos.setLayout(new BoxLayout(textos, BoxLayout.Y_AXIS));
 
-        JPanel campos = new JPanel(new GridLayout(1, 5, 12, 0));
+        textos.add(titulo);
+        textos.add(Box.createVerticalStrut(4));
+        textos.add(descricao);
+
+        cabecalho.add(textos, BorderLayout.WEST);
+
+        JPanel campos = new JPanel(new GridLayout(2, 3, 15, 12));
         campos.setOpaque(false);
 
         txtCodigo = criarCampo();
@@ -217,15 +145,29 @@ public class TelaLivros extends JPanel {
         campos.add(criarCampoFormulario("Editora", txtEditora));
         campos.add(criarCampoFormulario("Ano de publicação", txtAno));
 
+        JPanel vazio = new JPanel();
+        vazio.setOpaque(false);
+        campos.add(vazio);
+
         JPanel botoes = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         botoes.setOpaque(false);
 
-        JButton btnCadastrar = criarBotao("Cadastrar Livro", VERDE);
-        JButton btnAtualizar = criarBotao("Actualizar", AZUL);
-        JButton btnLimpar = criarBotao("Limpar", new Color(115, 125, 140));
+        JButton btnCadastrar = criarBotao("Cadastrar", VERDE);
+        JButton btnPesquisar = criarBotao("Pesquisar", AZUL);
+        JButton btnAtualizar = criarBotao(
+                "Actualizar",
+                new Color(85, 105, 130)
+        );
+        JButton btnRemover = criarBotao("Remover", VERMELHO);
+        JButton btnLimpar = criarBotao(
+                "Limpar",
+                new Color(115, 125, 140)
+        );
 
         botoes.add(btnCadastrar);
+        botoes.add(btnPesquisar);
         botoes.add(btnAtualizar);
+        botoes.add(btnRemover);
         botoes.add(btnLimpar);
 
         painel.add(cabecalho, BorderLayout.NORTH);
@@ -233,7 +175,9 @@ public class TelaLivros extends JPanel {
         painel.add(botoes, BorderLayout.SOUTH);
 
         btnCadastrar.addActionListener(e -> cadastrarLivro());
+        btnPesquisar.addActionListener(e -> pesquisarLivro());
         btnAtualizar.addActionListener(e -> atualizarLivro());
+        btnRemover.addActionListener(e -> removerLivro());
         btnLimpar.addActionListener(e -> limparCampos());
 
         return painel;
@@ -244,6 +188,7 @@ public class TelaLivros extends JPanel {
         JTextField campo = new JTextField();
 
         campo.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        campo.setPreferredSize(new Dimension(150, 34));
 
         campo.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(
@@ -252,19 +197,17 @@ public class TelaLivros extends JPanel {
                 BorderFactory.createEmptyBorder(5, 9, 5, 9)
         ));
 
-        campo.setPreferredSize(new Dimension(130, 35));
-
         return campo;
     }
 
     private JPanel criarCampoFormulario(
-            String nome,
+            String titulo,
             JTextField campo) {
 
         JPanel painel = new JPanel(new BorderLayout(5, 5));
         painel.setOpaque(false);
 
-        JLabel label = new JLabel(nome);
+        JLabel label = new JLabel(titulo);
         label.setFont(new Font("Segoe UI", Font.BOLD, 11));
         label.setForeground(new Color(90, 100, 115));
 
@@ -284,24 +227,22 @@ public class TelaLivros extends JPanel {
         botao.setFocusPainted(false);
         botao.setBorderPainted(false);
         botao.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        botao.setPreferredSize(new Dimension(120, 35));
+        botao.setPreferredSize(new Dimension(105, 35));
 
         return botao;
     }
 
-    // TABELA
-    private JPanel criarTabela() {
+    // ÁREA DA TABELA
+    private JPanel criarAreaTabela() {
 
         JPanel painel = new JPanel(new BorderLayout(10, 12));
         painel.setBackground(Color.WHITE);
-
-        painel.setPreferredSize(new Dimension(0, 290));
 
         painel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(
                         new Color(225, 230, 236)
                 ),
-                BorderFactory.createEmptyBorder(15, 18, 15, 18)
+                BorderFactory.createEmptyBorder(16, 18, 17, 18)
         ));
 
         JPanel cabecalho = new JPanel(new BorderLayout());
@@ -316,8 +257,9 @@ public class TelaLivros extends JPanel {
         titulo.setForeground(TEXTO);
 
         JLabel descricao = new JLabel(
-                "Consulte os livros e verifique a sua disponibilidade."
+                "Consulte os livros registados na biblioteca."
         );
+
         descricao.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         descricao.setForeground(new Color(135, 145, 155));
 
@@ -325,7 +267,14 @@ public class TelaLivros extends JPanel {
         textos.add(Box.createVerticalStrut(4));
         textos.add(descricao);
 
+        lblTotal = new JLabel("Total: 0 livros");
+        lblTotal.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblTotal.setForeground(AZUL);
+
         cabecalho.add(textos, BorderLayout.WEST);
+        cabecalho.add(lblTotal, BorderLayout.EAST);
+
+        painel.add(cabecalho, BorderLayout.NORTH);
 
         modeloTabela = new DefaultTableModel(
                 new Object[]{
@@ -338,7 +287,7 @@ public class TelaLivros extends JPanel {
                 }, 0
         ) {
             @Override
-            public boolean isCellEditable(int linha, int coluna) {
+            public boolean isCellEditable(int row, int column) {
                 return false;
             }
         };
@@ -347,7 +296,7 @@ public class TelaLivros extends JPanel {
 
         tabela.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         tabela.setForeground(TEXTO);
-        tabela.setRowHeight(34);
+        tabela.setRowHeight(35);
         tabela.setShowVerticalLines(false);
         tabela.setShowHorizontalLines(true);
         tabela.setGridColor(new Color(235, 238, 242));
@@ -370,6 +319,14 @@ public class TelaLivros extends JPanel {
         );
 
         tabela.getTableHeader().setReorderingAllowed(false);
+
+        // Largura das colunas
+        tabela.getColumnModel().getColumn(0).setPreferredWidth(85);
+        tabela.getColumnModel().getColumn(1).setPreferredWidth(190);
+        tabela.getColumnModel().getColumn(2).setPreferredWidth(160);
+        tabela.getColumnModel().getColumn(3).setPreferredWidth(140);
+        tabela.getColumnModel().getColumn(4).setPreferredWidth(65);
+        tabela.getColumnModel().getColumn(5).setPreferredWidth(130);
 
         tabela.setDefaultRenderer(Object.class,
                 new DefaultTableCellRenderer() {
@@ -399,71 +356,74 @@ public class TelaLivros extends JPanel {
                                     : new Color(248, 250, 252));
 
                             setForeground(TEXTO);
-                        }
 
-                        if (column == 5 && value != null && !selected) {
+                            // Destacar disponibilidade
+                            if (column == 5 && value != null) {
 
-                            if (value.toString().equals("Disponível")) {
-                                setForeground(VERDE);
-                            } else {
-                                setForeground(VERMELHO);
+                                if (value.toString().equals("Disponível")) {
+                                    setForeground(VERDE);
+                                } else {
+                                    setForeground(VERMELHO);
+                                }
                             }
-
-                            setFont(new Font("Segoe UI", Font.BOLD, 12));
-
-                        } else {
-                            setFont(new Font("Segoe UI", Font.PLAIN, 12));
                         }
+
+                        setFont(new Font("Segoe UI", Font.PLAIN, 12));
 
                         return componente;
                     }
                 });
 
-        JScrollPane scroll = new JScrollPane(tabela);
-        scroll.setBorder(BorderFactory.createEmptyBorder());
-        scroll.getViewport().setBackground(Color.WHITE);
+        JScrollPane scrollPane = new JScrollPane(tabela);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());
+        scrollPane.getViewport().setBackground(Color.WHITE);
 
-        JPanel pesquisa = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 5));
-        pesquisa.setOpaque(false);
+        painel.add(scrollPane, BorderLayout.CENTER);
 
-        txtPesquisa = criarCampo();
-        txtPesquisa.setPreferredSize(new Dimension(220, 35));
-
-        JButton btnPesquisar = criarBotao("Pesquisar", AZUL);
-        JButton btnListar = criarBotao(
-                "Mostrar Todos",
-                new Color(85, 105, 130)
-        );
-
-        JButton btnEliminar = criarBotao("Eliminar Livro", VERMELHO);
-
-        pesquisa.add(new JLabel("Pesquisar:"));
-        pesquisa.add(txtPesquisa);
-        pesquisa.add(btnPesquisar);
-        pesquisa.add(btnListar);
-        pesquisa.add(btnEliminar);
-
-        painel.add(cabecalho, BorderLayout.NORTH);
-        painel.add(scroll, BorderLayout.CENTER);
+        JPanel pesquisa = criarPainelPesquisa();
         painel.add(pesquisa, BorderLayout.SOUTH);
 
-        btnPesquisar.addActionListener(e -> pesquisarLivro());
-
-        btnListar.addActionListener(e -> {
-            txtPesquisa.setText("");
-            atualizarTabela();
-        });
-
-        btnEliminar.addActionListener(e -> eliminarLivro());
-
-        txtPesquisa.addActionListener(e -> pesquisarLivro());
-
         tabela.getSelectionModel().addListSelectionListener(e -> {
-
             if (!e.getValueIsAdjusting()) {
                 preencherFormulario();
             }
         });
+
+        return painel;
+    }
+
+    // PESQUISA
+    private JPanel criarPainelPesquisa() {
+
+        JPanel painel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 5));
+        painel.setOpaque(false);
+
+        txtPesquisa = criarCampo();
+        txtPesquisa.setPreferredSize(new Dimension(250, 35));
+
+        JButton btnPesquisar = criarBotao("Pesquisar", AZUL);
+        JButton btnMostrarTodos = criarBotao(
+                "Mostrar Todos",
+                new Color(85, 105, 130)
+        );
+
+        JLabel label = new JLabel("Pesquisar livro:");
+        label.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        label.setForeground(TEXTO);
+
+        painel.add(label);
+        painel.add(txtPesquisa);
+        painel.add(btnPesquisar);
+        painel.add(btnMostrarTodos);
+
+        btnPesquisar.addActionListener(e -> pesquisarLivro());
+
+        btnMostrarTodos.addActionListener(e -> {
+            txtPesquisa.setText("");
+            atualizarTabela();
+        });
+
+        txtPesquisa.addActionListener(e -> pesquisarLivro());
 
         return painel;
     }
@@ -477,11 +437,11 @@ public class TelaLivros extends JPanel {
             String titulo = txtTitulo.getText().trim();
             String autor = txtAutor.getText().trim();
             String editora = txtEditora.getText().trim();
-            String textoAno = txtAno.getText().trim();
+            String anoTexto = txtAno.getText().trim();
 
             if (codigo.isEmpty() || titulo.isEmpty()
                     || autor.isEmpty() || editora.isEmpty()
-                    || textoAno.isEmpty()) {
+                    || anoTexto.isEmpty()) {
 
                 JOptionPane.showMessageDialog(
                         this,
@@ -493,123 +453,46 @@ public class TelaLivros extends JPanel {
                 return;
             }
 
-            int ano = Integer.parseInt(textoAno);
+            int ano = Integer.parseInt(anoTexto);
 
-            boolean resultado = livroService.cadastrarLivro(
-                    codigo, titulo, autor, editora, ano
-            );
-
-            if (resultado) {
-
+            if (ano <= 0) {
                 JOptionPane.showMessageDialog(
                         this,
-                        "Livro cadastrado com sucesso!",
-                        "Sucesso",
-                        JOptionPane.INFORMATION_MESSAGE
-                );
-
-                limparCampos();
-                atualizarTabela();
-
-            } else {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Já existe um livro com esse código.",
+                        "Informe um ano de publicação válido.",
                         "Atenção",
                         JOptionPane.WARNING_MESSAGE
                 );
-            }
-
-        } catch (NumberFormatException e) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Introduza um ano de publicação válido.",
-                    "Erro",
-                    JOptionPane.ERROR_MESSAGE
-            );
-
-        } catch (IllegalArgumentException e) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    e.getMessage(),
-                    "Erro",
-                    JOptionPane.ERROR_MESSAGE
-            );
-        }
-    }
-
-    // ACTUALIZAR LIVRO
-    private void atualizarLivro() {
-
-        String codigo = txtCodigo.getText().trim();
-
-        if (codigo.isEmpty()) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Seleccione um livro ou informe o código."
-            );
-
-            return;
-        }
-
-        try {
-
-            String titulo = txtTitulo.getText().trim();
-            String autor = txtAutor.getText().trim();
-            String editora = txtEditora.getText().trim();
-            String textoAno = txtAno.getText().trim();
-
-            if (titulo.isEmpty() || autor.isEmpty()
-                    || editora.isEmpty() || textoAno.isEmpty()) {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Preencha todos os campos para actualizar."
-                );
-
                 return;
             }
 
-            int ano = Integer.parseInt(textoAno);
-
-            boolean resultado = livroService.atualizarLivro(
+            livroService.cadastrarLivro(
                     codigo, titulo, autor, editora, ano
             );
 
-            if (resultado) {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Livro actualizado com sucesso!"
-                );
-
-                limparCampos();
-                atualizarTabela();
-
-            } else {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Não foi possível actualizar o livro."
-                );
-            }
-
-        } catch (NumberFormatException e) {
-
             JOptionPane.showMessageDialog(
                     this,
-                    "Introduza um ano válido."
+                    "Livro cadastrado com sucesso!",
+                    "Sucesso",
+                    JOptionPane.INFORMATION_MESSAGE
             );
 
-        } catch (IllegalArgumentException e) {
+            limparCampos();
+            atualizarTabela();
+
+        } catch (NumberFormatException ex) {
 
             JOptionPane.showMessageDialog(
                     this,
-                    e.getMessage(),
+                    "O ano de publicação deve ser um número inteiro.",
+                    "Erro",
+                    JOptionPane.ERROR_MESSAGE
+            );
+
+        } catch (IllegalArgumentException ex) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    ex.getMessage(),
                     "Erro",
                     JOptionPane.ERROR_MESSAGE
             );
@@ -619,13 +502,15 @@ public class TelaLivros extends JPanel {
     // PESQUISAR LIVRO
     private void pesquisarLivro() {
 
-        String pesquisa = txtPesquisa.getText().trim();
+        String pesquisa = txtPesquisa.getText()
+                .trim()
+                .toLowerCase();
 
         if (pesquisa.isEmpty()) {
 
             JOptionPane.showMessageDialog(
                     this,
-                    "Introduza um código ou título para pesquisar."
+                    "Informe um código, título, autor ou editora."
             );
 
             return;
@@ -633,89 +518,164 @@ public class TelaLivros extends JPanel {
 
         modeloTabela.setRowCount(0);
 
-        Livro livro = livroService.buscarPorCodigo(pesquisa);
+        int encontrados = 0;
 
-        if (livro != null) {
+        for (int i = 0;
+             i < livroService.getQuantidadeLivros();
+             i++) {
 
-            adicionarLinha(livro);
-            return;
-        }
+            Livro livro = livroService.listarLivros().consultar(i);
 
-        MinhaLista<Livro> resultados =
-                livroService.buscarPorTitulo(pesquisa);
+            if (livro == null) {
+                continue;
+            }
 
-        for (int i = 0; i < resultados.getTamanho(); i++) {
+            if (livro.getCodigo().toLowerCase().contains(pesquisa)
+                    || livro.getTitulo().toLowerCase().contains(pesquisa)
+                    || livro.getAutor().toLowerCase().contains(pesquisa)
+                    || livro.getEditora().toLowerCase().contains(pesquisa)) {
 
-            Livro resultado = resultados.consultar(i);
-
-            if (resultado != null) {
-                adicionarLinha(resultado);
+                adicionarLinha(livro);
+                encontrados++;
             }
         }
 
-        if (resultados.getTamanho() == 0) {
+        if (encontrados == 0) {
 
             JOptionPane.showMessageDialog(
                     this,
                     "Nenhum livro encontrado."
             );
         }
+
+        lblTotal.setText("Encontrados: " + encontrados);
     }
 
-    // ELIMINAR LIVRO
-    private void eliminarLivro() {
+    // ACTUALIZAR LIVRO
+    private void atualizarLivro() {
 
-        int linhaSelecionada = tabela.getSelectedRow();
+        try {
 
-        if (linhaSelecionada == -1) {
+            String codigo = txtCodigo.getText().trim();
+            String titulo = txtTitulo.getText().trim();
+            String autor = txtAutor.getText().trim();
+            String editora = txtEditora.getText().trim();
+            String anoTexto = txtAno.getText().trim();
+
+            if (codigo.isEmpty()) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Seleccione um livro ou informe o código."
+                );
+
+                return;
+            }
+
+            if (titulo.isEmpty() || autor.isEmpty()
+                    || editora.isEmpty() || anoTexto.isEmpty()) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Preencha todos os campos para actualizar."
+                );
+
+                return;
+            }
+
+            int ano = Integer.parseInt(anoTexto);
+
+            if (ano <= 0) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Informe um ano de publicação válido."
+                );
+                return;
+            }
+
+            livroService.atualizarLivro(
+                    codigo, titulo, autor, editora, ano
+            );
 
             JOptionPane.showMessageDialog(
                     this,
-                    "Seleccione um livro na tabela."
+                    "Dados do livro actualizados com sucesso!"
+            );
+
+            limparCampos();
+            atualizarTabela();
+
+        } catch (NumberFormatException ex) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "O ano de publicação deve ser um número inteiro.",
+                    "Erro",
+                    JOptionPane.ERROR_MESSAGE
+            );
+
+        } catch (IllegalArgumentException ex) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    ex.getMessage(),
+                    "Erro",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    // REMOVER LIVRO
+    private void removerLivro() {
+
+        String codigo = txtCodigo.getText().trim();
+
+        if (codigo.isEmpty()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Seleccione ou informe o código do livro."
             );
 
             return;
         }
 
-        int linha = tabela.convertRowIndexToModel(linhaSelecionada);
-
-        String codigo = modeloTabela.getValueAt(linha, 0).toString();
-
-        int confirmacao = JOptionPane.showConfirmDialog(
+        int resposta = JOptionPane.showConfirmDialog(
                 this,
-                "Tem a certeza de que deseja eliminar este livro?",
-                "Confirmar eliminação",
+                "Tem a certeza que deseja remover este livro?",
+                "Confirmar remoção",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE
         );
 
-        if (confirmacao == JOptionPane.YES_OPTION) {
+        if (resposta != JOptionPane.YES_OPTION) {
+            return;
+        }
 
-            boolean resultado = livroService.removerLivro(codigo);
+        try {
 
-            if (resultado) {
+            livroService.removerLivro(codigo);
 
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Livro eliminado com sucesso!"
-                );
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Livro removido com sucesso!"
+            );
 
-                limparCampos();
-
-            } else {
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Não foi possível eliminar o livro. "
-                                + "Verifique se possui empréstimo activo."
-                );
-            }
-
+            limparCampos();
             atualizarTabela();
+
+        } catch (IllegalArgumentException ex) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    ex.getMessage(),
+                    "Erro",
+                    JOptionPane.ERROR_MESSAGE
+            );
         }
     }
 
-    // PREENCHER FORMULÁRIO
+    // PREENCHER FORMULÁRIO PELA TABELA
     private void preencherFormulario() {
 
         int linhaSelecionada = tabela.getSelectedRow();
@@ -724,13 +684,28 @@ public class TelaLivros extends JPanel {
             return;
         }
 
+        // Converter a linha visual para a linha real do modelo.
         int linha = tabela.convertRowIndexToModel(linhaSelecionada);
 
-        txtCodigo.setText(modeloTabela.getValueAt(linha, 0).toString());
-        txtTitulo.setText(modeloTabela.getValueAt(linha, 1).toString());
-        txtAutor.setText(modeloTabela.getValueAt(linha, 2).toString());
-        txtEditora.setText(modeloTabela.getValueAt(linha, 3).toString());
-        txtAno.setText(modeloTabela.getValueAt(linha, 4).toString());
+        txtCodigo.setText(
+                modeloTabela.getValueAt(linha, 0).toString()
+        );
+
+        txtTitulo.setText(
+                modeloTabela.getValueAt(linha, 1).toString()
+        );
+
+        txtAutor.setText(
+                modeloTabela.getValueAt(linha, 2).toString()
+        );
+
+        txtEditora.setText(
+                modeloTabela.getValueAt(linha, 3).toString()
+        );
+
+        txtAno.setText(
+                modeloTabela.getValueAt(linha, 4).toString()
+        );
     }
 
     // LIMPAR FORMULÁRIO
@@ -744,15 +719,10 @@ public class TelaLivros extends JPanel {
         txtPesquisa.setText("");
 
         tabela.clearSelection();
-        txtCodigo.requestFocus();
     }
 
     // ADICIONAR LIVRO À TABELA
     private void adicionarLinha(Livro livro) {
-
-        if (livro == null) {
-            return;
-        }
 
         modeloTabela.addRow(new Object[]{
                 livro.getCodigo(),
@@ -769,97 +739,19 @@ public class TelaLivros extends JPanel {
 
         modeloTabela.setRowCount(0);
 
-        MinhaLista<Livro> livros = livroService.listarLivros();
+        int total = livroService.getQuantidadeLivros();
 
-        int total = 0;
-        int disponiveis = 0;
+        for (int i = 0; i < total; i++) {
 
-        for (int i = 0; i < livros.getTamanho(); i++) {
-
-            Livro livro = livros.consultar(i);
+            Livro livro = livroService.listarLivros().consultar(i);
 
             if (livro != null) {
-
                 adicionarLinha(livro);
-                total++;
-
-                if (livro.isDisponivel()) {
-                    disponiveis++;
-                }
             }
         }
 
-        lblTotal.setText(String.valueOf(total));
-        lblDisponiveis.setText(String.valueOf(disponiveis));
-    }
-
-    // ÍCONES DESENHADOS EM JAVA
-    private static class IconeLivro implements Icon {
-
-        private final String tipo;
-        private final Color cor;
-
-        public IconeLivro(String tipo, Color cor) {
-            this.tipo = tipo;
-            this.cor = cor;
-        }
-
-        @Override
-        public int getIconWidth() {
-            return 38;
-        }
-
-        @Override
-        public int getIconHeight() {
-            return 38;
-        }
-
-        @Override
-        public void paintIcon(
-                Component componente,
-                Graphics g,
-                int x,
-                int y) {
-
-            Graphics2D g2 = (Graphics2D) g.create();
-
-            g2.translate(x, y);
-
-            g2.setRenderingHint(
-                    RenderingHints.KEY_ANTIALIASING,
-                    RenderingHints.VALUE_ANTIALIAS_ON
-            );
-
-            g2.setColor(new Color(
-                    cor.getRed(),
-                    cor.getGreen(),
-                    cor.getBlue(),
-                    25
-            ));
-
-            g2.fillRoundRect(0, 0, 38, 38, 12, 12);
-
-            g2.setColor(cor);
-            g2.setStroke(new BasicStroke(
-                    2f,
-                    BasicStroke.CAP_ROUND,
-                    BasicStroke.JOIN_ROUND
-            ));
-
-            if (tipo.equals("livros")) {
-
-                g2.drawRoundRect(8, 8, 10, 22, 2, 2);
-                g2.drawRoundRect(20, 8, 10, 22, 2, 2);
-                g2.drawLine(18, 10, 20, 10);
-
-            } else if (tipo.equals("disponiveis")) {
-
-                g2.drawRoundRect(8, 8, 22, 22, 3, 3);
-                g2.drawLine(13, 19, 17, 23);
-                g2.drawLine(17, 23, 26, 13);
-            }
-
-            g2.dispose();
-        }
+        lblTotal.setText(
+                "Total: " + modeloTabela.getRowCount() + " livros"
+        );
     }
 }
